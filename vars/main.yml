@@ -26,6 +26,9 @@ postgres_packages: "{{ _postgres_packages[ansible_facts['os_family']] | default(
 # The default postgres version for each distribution differs and is used in the directory structure.
 # This map is used to determine the correct version for each distribution.
 _postgres_version:
+  RedHat:
+    "8": 10
+    "9": 13
   Ubuntu:
     bionic: 10
     focal: 12
@@ -36,7 +39,8 @@ _postgres_version:
     bullseye: 13
     bookworm: 15
     trixie: 17
-postgres_version: "{{ _postgres_version[ansible_facts['distribution']][ansible_facts['distribution_release']] | default('no-match-found') }}"
+postgres_version: "{{ _postgres_version[ansible_distribution][ansible_distribution_release] |
+                      default(_postgres_version[ansible_os_family][ansible_distribution_major_version] | default('no-match-found')) }}"
 
 # The default postgres directory for each distribution differs.
 # This map is used to determine the correct directory for each distribution.
